@@ -4,15 +4,18 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'app'))
 
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from functools import wraps
+from datetime import date
 from dotenv import load_dotenv
 import logging
 
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'dev-secret-key-change-in-production')
-APP_PASSWORD = os.environ.get('APP_PASSWORD', 'changeme')
+# No fallbacks: refuse to start rather than run with a guessable password or session key.
+app.secret_key = os.environ['FLASK_SECRET_KEY']
+APP_PASSWORD = os.environ['APP_PASSWORD']
 DATA_FILE = 'data/portfolio_data.csv'
+PRICE_FETCH_MARKER = 'data/last_price_fetch'  # touched on each fetch; its date says if we fetched today
 
 os.makedirs('logs', exist_ok=True)
 logging.basicConfig(
@@ -38,6 +41,16 @@ def load_portfolio(update_prices=False):
     return Portfolio(DATA_FILE, update_prices=update_prices)
 
 
+def fetch_prices():
+    load_portfolio(update_prices=True).save_portfolio()
+    open(PRICE_FETCH_MARKER, 'w').close()
+
+
+def fetched_prices_today():
+    return os.path.exists(PRICE_FETCH_MARKER) and \
+        date.fromtimestamp(os.path.getmtime(PRICE_FETCH_MARKER)) == date.today()
+
+
 @app.route('/')
 def index():
     if session.get('authenticated'):
@@ -50,6 +63,13 @@ def login():
     if request.method == 'POST':
         if request.form.get('password', '') == APP_PASSWORD:
             session['authenticated'] = True
+            # The price API has few credits: fetch once, on the first login of the day.
+            if not fetched_prices_today():
+                try:
+                    fetch_prices()
+                except Exception as e:
+                    logger.error('Login price fetch error: %s', e, exc_info=True)
+                    flash(f'Could not fetch latest prices: {e}', 'warning')
             return redirect(url_for('dashboard'))
         flash('Invalid password. Please try again.', 'danger')
     return render_template('login.html')
@@ -101,8 +121,7 @@ def dashboard():
 @login_required
 def update_prices():
     try:
-        p = load_portfolio(update_prices=True)
-        p.save_portfolio()
+        fetch_prices()
         flash('Prices updated successfully.', 'success')
     except Exception as e:
         logger.error('Price update error: %s', e, exc_info=True)
