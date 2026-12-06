@@ -10,8 +10,9 @@ import logging
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'dev-secret-key-change-in-production')
-APP_PASSWORD = os.environ.get('APP_PASSWORD', 'changeme')
+# No fallbacks: refuse to start rather than run with a guessable password or session key.
+app.secret_key = os.environ['FLASK_SECRET_KEY']
+APP_PASSWORD = os.environ['APP_PASSWORD']
 DATA_FILE = 'data/portfolio_data.csv'
 
 os.makedirs('logs', exist_ok=True)
