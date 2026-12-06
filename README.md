@@ -11,7 +11,7 @@ Available as both a **web app** (Flask) and a **command-line tool**.
 - **No-Sell Rebalancing**: Calculates what to buy to hit your target allocation without selling existing positions
 - **Investment Scenario**: Given a cash amount, shows exactly what to buy and in what order to best maintain your allocation
 - **Live Prices**: Fetches current closing prices via the MarketStack API
-- **Exchange Rate**: Converts USD holdings to CAD using the ExchangeRates API (with fallback to a local backup)
+- **Exchange Rate**: Converts USD holdings to CAD using the Bank of Canada's daily rate (free, no key; falls back to a local backup)
 - **Add New Tickers**: Add new stocks to your portfolio directly from the web interface
 - **Password Protected**: Simple session-based authentication for the web app
 
@@ -36,14 +36,14 @@ Available as both a **web app** (Flask) and a **command-line tool**.
 
 4. **API keys**
 
-    Two API keys are required:
+    One API key is required:
     - [MarketStack](http://api.marketstack.com) — current stock prices
-    - [ExchangeRates API](http://api.exchangeratesapi.io) — CAD/USD exchange rate
+
+    The USD→CAD rate comes from the [Bank of Canada](https://www.bankofcanada.ca/valet/docs) and needs no key.
 
     Create a `.env` file in the root directory:
     ```
     PRICE_API_KEY=your_marketstack_key
-    EXCHANGE_API_KEY=your_exchangerates_key
     FLASK_SECRET_KEY=some_long_random_string
     APP_PASSWORD=your_chosen_password
     ```
