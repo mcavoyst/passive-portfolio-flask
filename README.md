@@ -60,10 +60,37 @@ Available as both a **web app** (Flask) and a **command-line tool**.
 ### Web App (recommended)
 
 ```bash
-./run.sh
+./start.sh
 ```
 
 Then open [http://localhost:8080](http://localhost:8080) and log in with your `APP_PASSWORD`.
+
+### Home server (Docker + Tailscale)
+
+Runs on a Debian box, reachable from your phone over Tailscale, and redeploys itself when you push to GitHub.
+
+1. **Install Docker** ([docs](https://docs.docker.com/engine/install/debian/)) and let your user run it:
+    ```bash
+    sudo usermod -aG docker $USER   # log out and back in
+    ```
+2. **Clone and add your private files** (`.env` and `data/` are not in git):
+    ```bash
+    git clone https://github.com/mcavoyst/passive-portfolio-flask.git ~/passive-portfolio
+    cd ~/passive-portfolio
+    # copy in .env and data/portfolio_data.csv, model_portfolio.csv, exchange_rate.txt
+    docker compose up -d --build
+    ```
+3. **Share it on your tailnet** (HTTPS, nothing exposed to the internet):
+    ```bash
+    sudo tailscale serve --bg 8080
+    ```
+    Open the `https://<server>.<tailnet>.ts.net` URL it prints on your phone (Tailscale on) and *Add to Home Screen*.
+4. **Auto-deploy** — check GitHub every 5 minutes and rebuild if `main` changed:
+    ```bash
+    (crontab -l 2>/dev/null; echo "*/5 * * * * $HOME/passive-portfolio/deploy/update.sh >> $HOME/passive-portfolio/logs/update.log 2>&1") | crontab -
+    ```
+
+The container restarts on reboot or crash. Your data lives in `./data` on the server, so rebuilds never touch it.
 
 From the dashboard you can:
 - **Fetch Latest Prices** — updates all closing prices from the API and saves to CSV

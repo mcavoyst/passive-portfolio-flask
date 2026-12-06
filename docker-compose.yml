@@ -1,0 +1,11 @@
+services:
+  portfolio:
+    build: .
+    env_file: .env
+    # Localhost only: Tailscale (`tailscale serve`) is the only way in.
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    restart: unless-stopped
