@@ -96,7 +96,7 @@ def imbalance(p):
     # shortcut: uses local-currency values; fine while every core holding is CAD-priced, revisit if a USD ETF joins the model.
     core = p.core_portfolio
     total = core.total_value.sum()
-    rows = [{'ticker': t, 'value': x.total_value, 'now': x.total_value / total * 100, 'target': x.target_allocation * 100,
+    rows = [{'ticker': t, 'shares': x.quantity, 'value': x.total_value, 'now': x.total_value / total * 100, 'target': x.target_allocation * 100,
              'off_value': x.total_value - x.target_allocation * total} for t, x in core.iterrows()]
     return sorted(rows, key=lambda r: -abs(r['off_value']))
 

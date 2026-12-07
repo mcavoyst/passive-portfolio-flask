@@ -49,15 +49,15 @@
   <div class="plan-head"><h2 id="off-title">Deviation from Model Portfolio</h2></div>
   <table class="ledger">
     <thead>
-      <tr><th scope="col">Ticker</th><th scope="col">Now</th><th scope="col">Target</th><th scope="col">Off, pts</th><th scope="col">Off, $</th></tr>
+      <tr><th scope="col">Ticker</th><th scope="col">Shares</th><th scope="col">Now</th><th scope="col">Target</th><th scope="col">Off, $</th></tr>
     </thead>
     <tbody>
       {% for r in rows %}
       <tr>
         <th scope="row">{{ r.ticker }}</th>
+        <td>{{ r.shares|qty }}</td>
         <td>{{ '%.1f'|format(r.now) }}%</td>
         <td>{{ '%.1f'|format(r.target) }}%</td>
-        <td>{{ (r.now - r.target)|gap }}</td>
         <td>{{ r.off_value|money }}</td>
       </tr>
       {% endfor %}
