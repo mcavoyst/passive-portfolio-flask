@@ -20,11 +20,12 @@ A private rebalancer: it splits holdings into a "core" passive portfolio that it
 
 ## Operating Context
 
-Four jobs, all routine:
+Five jobs, all routine:
 - **See what's off and fix it**: one page answers which core holdings are off target and by how much, and what to buy (no selling) or buy and sell to get back on target. The balance page stays focused on that. Core / Satellite are secondary tabs on it (Core first); the deviation chart lives on its own History page, linked in the header.
 - **Check how it's doing**: total value, core vs satellite, how far off target.
 - **Record a purchase**: after buying at the brokerage, update share counts so the app matches.
 - **Add a new holding**: add a ticker (exchange decides currency).
+- **Check contribution room**: how close FHSA and RRSP are to their limits, on their own Contributions page. Room comes from CRA's figure with an as-of date; the app subtracts contributions since then and encodes no CRA rules.
 
 Prices fetch automatically on the first login of the day (price API has few credits); a manual fetch exists. USD/CAD rate comes from the Bank of Canada once a day.
 

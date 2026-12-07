@@ -8,6 +8,7 @@ from functools import wraps
 from datetime import date
 from dotenv import load_dotenv
 import history
+import contributions
 import logging
 
 load_dotenv()
@@ -21,6 +22,7 @@ PRICE_FETCH_MARKER = 'data/last_price_fetch'  # touched on each fetch; its date 
 HISTORY_FILE = 'data/deviation_history.csv'
 # Satellite tickers hidden from the page (e.g. sold off). Kept apart from portfolio_data.csv so their rows stay intact.
 ARCHIVE_FILE = 'data/archived.txt'
+DATA_DIR, EXAMPLE_DIR = 'data', 'example'
 
 os.makedirs('logs', exist_ok=True)
 logging.basicConfig(
@@ -299,6 +301,59 @@ def add_ticker():
         logger.error('Add ticker error: %s', e, exc_info=True)
         flash(f'Error adding {ticker}: {e}', 'danger')
     return redirect(url_for('index'))
+
+
+@app.route('/contributions')
+@login_required
+def room():
+    rooms, contribs, sample = contributions.load(DATA_DIR, EXAMPLE_DIR)
+    return render_template('contributions.html', rows=contributions.summary(rooms, contribs),
+                           contribs=contribs, rooms=rooms, sample=sample, accounts=contributions.ACCOUNTS,
+                           today=date.today().isoformat(), close=contributions.CLOSE)
+
+
+@app.route('/contributions/add', methods=['POST'])
+@login_required
+def add_contribution():
+    f = request.form
+    try:
+        account, day, amount = contributions.parse(f.get('account'), f.get('date', ''), f.get('amount', ''))
+        contributions.add(DATA_DIR, account, day, amount)
+        flash(f'Added {account} contribution of ${amount:,.2f} on {day}.', 'success')
+    except ValueError as e:
+        flash(f'Could not add that contribution: {e}', 'danger')
+    except Exception as e:
+        logger.error('Add contribution error: %s', e, exc_info=True)
+        flash(f'Could not add that contribution: {e}', 'danger')
+    return redirect(url_for('room'))
+
+
+@app.route('/contributions/remove', methods=['POST'])
+@login_required
+def remove_contribution():
+    try:
+        gone = contributions.remove(DATA_DIR, int(request.form.get('index', -1)))
+        flash(f"Removed {gone['account']} contribution of ${float(gone['amount']):,.2f} on {gone['date']}.", 'success')
+    except Exception as e:
+        logger.error('Remove contribution error: %s', e, exc_info=True)
+        flash(f'Could not remove that contribution: {e}', 'danger')
+    return redirect(url_for('room'))
+
+
+@app.route('/contributions/room', methods=['POST'])
+@login_required
+def set_room():
+    f = request.form
+    try:
+        account, as_of, amount = contributions.parse(f.get('account'), f.get('as_of', ''), f.get('room', ''), allow_zero=True)
+        contributions.set_room(DATA_DIR, account, as_of, amount)
+        flash(f'{account} room set to ${amount:,.2f} as of {as_of}.', 'success')
+    except ValueError as e:
+        flash(f'Could not set that room: {e}', 'danger')
+    except Exception as e:
+        logger.error('Set room error: %s', e, exc_info=True)
+        flash(f'Could not set that room: {e}', 'danger')
+    return redirect(url_for('room'))
 
 
 if __name__ == '__main__':

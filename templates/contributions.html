@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Contributions · Passive Portfolio{% endblock %}
+{% block content %}
+<h1>Contribution room</h1>
+<p class="asof">Room is the figure CRA gives you. Contributions on or after its as-of date count against it.</p>
+
+<section class="room" aria-labelledby="room-title">
+  <h2 id="room-title" class="visually-hidden">Room left</h2>
+  {% if sample %}
+  <p class="notice notice-warning">Sample data: these figures are made up. Set your room or add a contribution under Update contributions to start with your own. The samples go away as soon as you save anything.</p>
+  {% endif %}
+  <table class="ledger">
+    <thead>
+      <tr><th scope="col">Account</th><th scope="col">Room</th><th scope="col">Contributed</th><th scope="col">Left</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      {% if r.room is none %}
+      <tr><th scope="row">{{ r.account }}</th><td colspan="3" class="empty">No room set yet. Add it under Update contributions.</td></tr>
+      {% else %}
+      <tr class="has-meter">
+        <th scope="row">{{ r.account }}</th>
+        <td>{{ r.room|money }}</td>
+        <td>{{ r.contributed|money }}</td>
+        <td>{{ r.left|money }}</td>
+      </tr>
+      <tr class="meter-row">
+        <td colspan="4">
+          <div class="meter meter-{{ r.status }}" aria-hidden="true"><i style="width: {{ [r.pct, 100]|min }}%"></i></div>
+          <p class="meter-note"><span>{{ '%.0f'|format(r.pct) }}% used{% if r.status != 'ok' %}, <b class="status-{{ r.status }}">{{ {'close': 'close to the limit', 'full': 'at the limit', 'over': 'over the limit'}[r.status] }}</b>{% endif %}</span><span>Room as of {{ r.as_of }}</span></p>
+        </td>
+      </tr>
+      {% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+  {% for r in rows if r.status == 'over' %}
+  <p class="notice notice-danger">{{ r.account }} is over by ${{ '{:,.2f}'.format(-r.left) }}.
+    {% if r.account == 'RRSP' %}CRA allows $2,000 over your limit before charging 1% a month on the excess.{% else %}There is no buffer: CRA charges 1% a month on the excess until you withdraw it or new room arrives.{% endif %}</p>
+  {% endfor %}
+</section>
+
+<section class="contribs" aria-labelledby="contribs-title">
+  <h2 id="contribs-title">Contributions</h2>
+  <table class="ledger">
+    <thead>
+      <tr><th scope="col">Date</th><th scope="col">Account</th><th scope="col">Amount</th>{% if not sample %}<th scope="col"><span class="visually-hidden">Remove</span></th>{% endif %}</tr>
+    </thead>
+    <tbody>
+      {% for c in contribs|reverse %}
+      {% set counted = c.account not in rooms or c.date >= rooms[c.account].as_of %}
+      <tr{% if not counted %} class="minor"{% endif %}>
+        <th scope="row">{{ c.date }}{% if not counted %}<span class="aside">Before as-of date, not counted</span>{% endif %}</th>
+        <td>{{ c.account }}</td>
+        <td>{{ c.amount|money }}</td>
+        {% if not sample %}
+        <td><form method="post" action="{{ url_for('remove_contribution') }}">
+          <button class="btn-link" type="submit" name="index" value="{{ loop.revindex0 }}" aria-label="Remove {{ c.account }} {{ c.amount|money }} on {{ c.date }}">Remove</button>
+        </form></td>
+        {% endif %}
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="empty">No contributions yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<details class="panel update" id="update"{% if sample %} open{% endif %}>
+  <summary><h2>Update contributions</h2><svg class="disclose" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="v" d="M12 5v14"/></svg></summary>
+
+  <form method="post" action="{{ url_for('add_contribution') }}">
+    <h3>Add a contribution</h3>
+    <div class="field-row">
+      <div class="field">
+        <label for="c-account">Account</label>
+        <select id="c-account" name="account">{% for a in accounts %}<option>{{ a }}</option>{% endfor %}</select>
+      </div>
+      <div class="field">
+        <label for="c-date">Date</label>
+        <input id="c-date" type="date" name="date" value="{{ today }}" required>
+      </div>
+    </div>
+    <div class="field">
+      <label for="c-amount">Amount, CAD</label>
+      <input id="c-amount" type="number" name="amount" min="0.01" step="0.01" inputmode="decimal" required>
+    </div>
+    <button class="btn" type="submit">Add contribution</button>
+  </form>
+
+  <form method="post" action="{{ url_for('set_room') }}">
+    <h3>Set room from CRA</h3>
+    <div class="field-row">
+      <div class="field">
+        <label for="r-account">Account</label>
+        <select id="r-account" name="account">{% for a in accounts %}<option>{{ a }}</option>{% endfor %}</select>
+      </div>
+      <div class="field">
+        <label for="r-asof">As of</label>
+        <input id="r-asof" type="date" name="as_of" value="{{ today }}" required>
+      </div>
+    </div>
+    <div class="field">
+      <label for="r-room">Room, CAD</label>
+      <input id="r-room" type="number" name="room" min="0" step="0.01" inputmode="decimal" required>
+    </div>
+    <p>RRSP: the deduction limit on your latest Notice of Assessment. FHSA: your participation room in CRA My Account. Set the as-of date to when that figure applies, so contributions already in it aren't counted twice. This replaces the account's current room.</p>
+    <button class="btn" type="submit">Save room</button>
+  </form>
+</details>
+{% endblock %}
