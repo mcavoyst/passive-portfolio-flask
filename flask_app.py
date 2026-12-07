@@ -7,6 +7,7 @@ from markupsafe import Markup
 from functools import wraps
 from datetime import date
 from dotenv import load_dotenv
+import history
 import logging
 
 load_dotenv()
@@ -17,6 +18,9 @@ app.secret_key = os.environ['FLASK_SECRET_KEY']
 APP_PASSWORD = os.environ['APP_PASSWORD']
 DATA_FILE = 'data/portfolio_data.csv'
 PRICE_FETCH_MARKER = 'data/last_price_fetch'  # touched on each fetch; its date says if we fetched today
+HISTORY_FILE = 'data/deviation_history.csv'
+# Satellite tickers hidden from the page (e.g. sold off). Kept apart from portfolio_data.csv so their rows stay intact.
+ARCHIVE_FILE = 'data/archived.txt'
 
 os.makedirs('logs', exist_ok=True)
 logging.basicConfig(
@@ -55,9 +59,20 @@ def fetched_prices_today():
 SHARES_STALE_DAYS = 30
 
 
+def archived(p):
+    """Archived satellite tickers still in the portfolio. Core tickers can't be archived: the model portfolio decides them."""
+    names = set(open(ARCHIVE_FILE).read().split()) if os.path.exists(ARCHIVE_FILE) else set()
+    return {t for t in names if t in p.portfolio.index and t not in p.core_portfolio.index}
+
+
+def shown(p):
+    """Holdings the page counts and lists: everything except archived satellite holdings."""
+    return p.portfolio[~p.portfolio.index.isin(archived(p))]
+
+
 def statement(p):
     """Figures every screen shares, all in CAD."""
-    df = p.portfolio
+    df = shown(p)
     is_core = df.index.isin(p.core_portfolio.index)
     # Share counts are as of the data file's last change; price fetches don't count (see save_portfolio).
     shares_date = date.fromtimestamp(os.path.getmtime(p.filepath))
@@ -81,7 +96,7 @@ def imbalance(p):
     # shortcut: uses local-currency values; fine while every core holding is CAD-priced, revisit if a USD ETF joins the model.
     core = p.core_portfolio
     total = core.total_value.sum()
-    rows = [{'ticker': t, 'now': x.total_value / total * 100, 'target': x.target_allocation * 100,
+    rows = [{'ticker': t, 'value': x.total_value, 'now': x.total_value / total * 100, 'target': x.target_allocation * 100,
              'off_value': x.total_value - x.target_allocation * total} for t, x in core.iterrows()]
     return sorted(rows, key=lambda r: -abs(r['off_value']))
 
@@ -120,6 +135,22 @@ def gap(x):
     return Markup(f'<span class="neg">({s})</span>') if round(x, 1) < 0 else s
 
 
+@app.template_global()
+def here(anchor=None, **changes):
+    """This page's URL with some query args changed (None drops one), so each switch keeps the others."""
+    args = {k: v for k, v in {**request.args, **changes}.items() if v}
+    return url_for(request.endpoint, **args) + (f'#{anchor}' if anchor else '')
+
+
+def satellite_rows(p):
+    df = shown(p)
+    sat = df[~df.index.isin(p.core_portfolio.index)].sort_values('total_value_cad', ascending=False)
+    total = sat.total_value_cad.sum()
+    return [{'ticker': t, 'shares': x.quantity, 'price': x.closing_price, 'currency': x.currency,
+             'value': x.total_value_cad, 'share': x.total_value_cad / total * 100 if total else 0}
+            for t, x in sat.iterrows()]
+
+
 @app.route('/dashboard')  # old bookmarks and home-screen shortcuts
 @app.route('/overview')
 @app.route('/buy')
@@ -132,16 +163,38 @@ def old_pages():
 @login_required
 def index():
     mode = 'trade' if request.args.get('plan') == 'trade' else 'buy'
+    view = 'satellite' if request.args.get('view') == 'satellite' else 'core'
     try:
         p = load_portfolio()
         df = p.portfolio
-        satellite = df[~df.index.isin(p.core_portfolio.index)]
-        return render_template('index.html', s=statement(p), rows=imbalance(p), plan=rebalance_plan(p, mode),
-                               satellite=list(satellite.index),
-                               holdings=df.sort_index().reset_index().to_dict('records'))
+        rows = imbalance(p)
+        sat = satellite_rows(p)
+        try:
+            history.record(HISTORY_FILE, rows, sat, date.today())
+        except Exception as e:  # the chart can miss a day; the page must still load
+            logger.error('Could not record history: %s', e)
+        return render_template('index.html', s=statement(p), rows=rows, plan=rebalance_plan(p, mode),
+                               view=view, sat=sat,
+                               satellite=[r['ticker'] for r in sat],
+                               holdings=shown(p).sort_index().reset_index().to_dict('records'),
+                               archived=sorted(archived(p)))
     except Exception as e:
         logger.error('Portfolio page error: %s', e, exc_info=True)
         return render_template('index.html', error=str(e))
+
+
+@app.route('/history')
+@login_required
+def trend():
+    view = 'satellite' if request.args.get('view') == 'satellite' else 'core'
+    try:
+        from portfolio import Portfolio
+        # Core keeps model order so each ticker keeps its colour; satellite goes alphabetical.
+        tickers = list(Portfolio._load_model(None).index) if view == 'core' else None
+        return render_template('trend.html', view=view, chart=history.chart(HISTORY_FILE, view, tickers))
+    except Exception as e:
+        logger.error('History page error: %s', e, exc_info=True)
+        return render_template('trend.html', view=view, error=str(e))
 
 
 @app.route('/login', methods=['GET', 'POST'])
@@ -198,6 +251,26 @@ def update_quantity():
     except Exception as e:
         logger.error('Update quantity error: %s', e, exc_info=True)
         flash(f'Error updating {ticker}: {e}', 'danger')
+    return redirect(url_for('index'))
+
+
+@app.route('/archive', methods=['POST'])
+@login_required
+def archive():
+    ticker = request.form.get('ticker', '').upper().strip()
+    restore = request.form.get('action') == 'restore'
+    try:
+        p = load_portfolio()
+        if ticker not in p.portfolio.index or ticker in p.core_portfolio.index:
+            raise ValueError(f'{ticker} is not a satellite holding.')
+        names = archived(p)
+        names = names - {ticker} if restore else names | {ticker}
+        with open(ARCHIVE_FILE, 'w') as f:
+            f.write(''.join(t + '\n' for t in sorted(names)))
+        flash(f'Restored {ticker}.' if restore else f'Archived {ticker}. Restore it under Archive holdings.', 'success')
+    except Exception as e:
+        logger.error('Archive error: %s', e, exc_info=True)
+        flash(f'Could not change {ticker}: {e}', 'danger')
     return redirect(url_for('index'))
 
 

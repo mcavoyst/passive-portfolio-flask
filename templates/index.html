@@ -5,19 +5,48 @@
 <h1>Portfolio balance</h1>
 <p class="notice notice-danger">Could not load the portfolio: {{ error }}</p>
 {% else %}
-{% set worst = rows[0] %}
 <h1>Portfolio balance</h1>
-<p class="lede">Core holdings are worth ${{ s.core_total|money }}. Furthest off target:
-  <strong>{{ worst.ticker }}</strong>, {{ '%.1f'|format((worst.now - worst.target)|abs) }} points
-  {{ 'below' if worst.off_value < 0 else 'above' }} ({{ 'short' if worst.off_value < 0 else 'over' }} ${{ worst.off_value|abs|money }}).</p>
+<dl class="totals">
+  <div><dt>Total, CAD</dt><dd class="grand">{{ s.total|money }}</dd></div>
+  <div><dt>Core</dt><dd>{{ s.core_total|money }}</dd></div>
+  <div><dt>Satellite</dt><dd>{{ s.satellite_total|money }}</dd></div>
+</dl>
 <p class="asof">Shares as of {{ s.shares_date }} · Prices as of {{ s.prices_date }}</p>
 {% if s.shares_age > s.stale_days %}
 <p class="notice notice-warning">Share counts were last updated {{ s.shares_age }} days ago ({{ s.shares_date }}). Check they are current before trading.</p>
 {% endif %}
 
+{% include "_tabs.html" %}
+
+{% if view == 'satellite' %}
+<section class="satellite" aria-labelledby="sat-title">
+  <div class="plan-head"><h2 id="sat-title">Satellite Holdings</h2></div>
+  <table class="ledger">
+    <thead>
+      <tr><th scope="col">Ticker</th><th scope="col">Shares</th><th scope="col">Price</th><th scope="col">Value, CAD</th><th scope="col">Share</th></tr>
+    </thead>
+    <tbody>
+      {% for r in sat %}
+      <tr>
+        <th scope="row">{{ r.ticker }}</th>
+        <td>{{ r.shares|qty }}</td>
+        <td>{{ r.price|money }} <span class="ccy">{{ r.currency }}</span></td>
+        <td>{{ r.value|money }}</td>
+        <td>{{ '%.1f'|format(r.share) }}%</td>
+      </tr>
+      {% else %}
+      <tr><td class="empty" colspan="5">No satellite holdings.</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr class="bottom-line"><th scope="row" colspan="3">Satellite total</th><td>${{ s.satellite_total|money }}</td><td></td></tr>
+    </tfoot>
+  </table>
+</section>
+{% else %}
 <div class="columns">
   <section aria-labelledby="off-title">
-  <div class="plan-head"><h2 id="off-title">How far off target</h2></div>
+  <div class="plan-head"><h2 id="off-title">Deviation from Model Portfolio</h2></div>
   <table class="ledger">
     <thead>
       <tr><th scope="col">Ticker</th><th scope="col">Now</th><th scope="col">Target</th><th scope="col">Off, pts</th><th scope="col">Off, $</th></tr>
@@ -38,7 +67,7 @@
 
   <section id="plan" aria-labelledby="plan-title">
     <div class="plan-head">
-      <h2 id="plan-title">To rebalance</h2>
+      <h2 id="plan-title">To Rebalance</h2>
       <nav class="switch" aria-label="Rebalance method">
         <a href="{{ url_for('index') }}#plan" {% if plan.mode == 'buy' %}aria-current="true"{% endif %}>Buy only</a>
         <a href="{{ url_for('index', plan='trade') }}#plan" {% if plan.mode == 'trade' %}aria-current="true"{% endif %}>Buy and sell</a>
@@ -74,9 +103,10 @@
     <p class="plan-note">{% if plan.mode == 'buy' %}Grows every holding up to its target without selling anything. Whole shares, rounded up.{% else %}Sells what is over target and buys what is under, so every holding lands on target. Whole shares.{% endif %}</p>
   </section>
 </div>
+{% endif %}
 
 <p class="notes">
-  Satellite holdings ({{ satellite|join(', ') }}: ${{ s.satellite_total|money }}) are tracked but not rebalanced.
+  Satellite holdings ({{ satellite|join(', ') }}) are tracked but not rebalanced.
   Closing prices dated {{ s.prices_date }} (MarketStack). USD at {{ s.fx }} CAD (Bank of Canada, {{ s.fx_date }}).
   Below target and sells are shown in red brackets.
 </p>
@@ -137,6 +167,40 @@
     <p>Tickers outside the model portfolio are tracked as satellite.</p>
     <button class="btn" type="submit">Add holding</button>
   </form>
+
 </details>
+
+{% if sat or archived %}
+<details class="panel update" id="archive">
+  <summary><h2>Archive holdings</h2><svg class="disclose" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="v" d="M12 5v14"/></svg></summary>
+
+  {% if sat %}
+  <form method="post" action="{{ url_for('archive') }}">
+    <h3>Archive a holding</h3>
+    <div class="field">
+      <label for="ar-ticker">Satellite holding</label>
+      <select id="ar-ticker" name="ticker">
+        {% for r in sat|sort(attribute='ticker') %}<option value="{{ r.ticker }}">{{ r.ticker }} · {{ r.shares|qty }} shares</option>{% endfor %}
+      </select>
+    </div>
+    <p>Hides it from the page and totals, e.g. once it's sold off. Its row stays in your data file.</p>
+    <button class="btn btn-quiet" type="submit" name="action" value="archive">Archive</button>
+  </form>
+  {% endif %}
+
+  {% if archived %}
+  <form method="post" action="{{ url_for('archive') }}">
+    <h3>Archived</h3>
+    <div class="field">
+      <label for="re-ticker">Archived holding</label>
+      <select id="re-ticker" name="ticker">
+        {% for t in archived %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-quiet" type="submit" name="action" value="restore">Restore</button>
+  </form>
+  {% endif %}
+</details>
+{% endif %}
 {% endif %}
 {% endblock %}

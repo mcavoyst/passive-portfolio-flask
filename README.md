@@ -7,7 +7,8 @@ Available as both a **web app** (Flask) and a **command-line tool**.
 ## Features
 
 - **One page**: shows which core holdings are off target and by how much (points and dollars), then the trades that fix it
-- **Core / Satellite Split**: Rebalancing is calculated only on your "core" passive holdings; the "satellite" portfolio is tracked but not touched
+- **Core / Satellite Split**: Rebalancing is calculated only on your "core" passive holdings; the "satellite" portfolio is tracked but not touched, with its own tab
+- **Deviation over time**: its own page (History, in the header) charting how far each core holding is from target, from a daily record kept in `data/deviation_history.csv` (one point per day the page is opened)
 - **Two rebalance plans**: *Buy only* (what to buy to hit your targets without selling anything) or *Buy and sell* (trade every holding straight back to target)
 - **Investment Scenario** (command line): given a cash amount, shows exactly what to buy and in what order to best maintain your allocation
 - **Live Prices**: Fetches current closing prices via the MarketStack API
@@ -96,6 +97,8 @@ The web app is a single page. Under **Update holdings** you can:
 - **Fetch Latest Prices** — updates all closing prices from the API and saves to CSV
 - **Update Quantity** — set the current number of shares held for any ticker
 - **Add New Ticker** — add a stock with auto-fetched or manually entered price
+
+A separate **Archive holdings** box hides a satellite holding (e.g. one that's sold off) from the page and totals; its row stays in `portfolio_data.csv` and it can be restored. The list lives in `data/archived.txt`.
 
 Above that, the page always shows how far each core holding is off target and a rebalance plan, switchable between *Buy only* and *Buy and sell*.
 

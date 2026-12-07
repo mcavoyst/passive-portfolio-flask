@@ -21,7 +21,7 @@ A private rebalancer: it splits holdings into a "core" passive portfolio that it
 ## Operating Context
 
 Four jobs, all routine:
-- **See what's off and fix it**: one page answers which core holdings are off target and by how much, and what to buy (no selling) or buy and sell to get back on target. The user asked for exactly this and nothing more: no tabs, no extra tables.
+- **See what's off and fix it**: one page answers which core holdings are off target and by how much, and what to buy (no selling) or buy and sell to get back on target. The balance page stays focused on that. Core / Satellite are secondary tabs on it (Core first); the deviation chart lives on its own History page, linked in the header.
 - **Check how it's doing**: total value, core vs satellite, how far off target.
 - **Record a purchase**: after buying at the brokerage, update share counts so the app matches.
 - **Add a new holding**: add a ticker (exchange decides currency).
@@ -38,7 +38,7 @@ Prices fetch automatically on the first login of the day (price API has few cred
 
 ## Evidence on Hand
 
-Real holdings live only in `data/` on the server (not in git). `example/` has sample CSVs (7 tickers) usable for previews. No logos, brand assets, or charts exist.
+Real holdings live only in `data/` on the server (not in git). `example/` has sample CSVs (7 tickers) usable for previews. No logos or brand assets exist. The one chart (deviation over time) is drawn from `data/deviation_history.csv`, written on each page view, one row per day per core holding.
 
 ## Product Principles
 

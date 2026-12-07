@@ -1,0 +1,4 @@
+<nav class="tabs" aria-label="Holdings">
+  <a href="{{ here(view=None) }}" {% if view == 'core' %}aria-current="page"{% endif %}>Core</a>
+  <a href="{{ here(view='satellite') }}" {% if view == 'satellite' %}aria-current="page"{% endif %}>Satellite</a>
+</nav>
