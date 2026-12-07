@@ -166,3 +166,8 @@ data/*
 .DS_Store
 package-lock.json
 yarn.lock
+# Impeccable working files (screenshots, mocks, caches)
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/hook.cache.json

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Passive Portfolio{% endblock %}
+{% block content %}
+{% if error %}
+<h1>Portfolio balance</h1>
+<p class="notice notice-danger">Could not load the portfolio: {{ error }}</p>
+{% else %}
+{% set worst = rows[0] %}
+<h1>Portfolio balance</h1>
+<p class="lede">Core holdings are worth ${{ s.core_total|money }}. Furthest off target:
+  <strong>{{ worst.ticker }}</strong>, {{ '%.1f'|format((worst.now - worst.target)|abs) }} points
+  {{ 'below' if worst.off_value < 0 else 'above' }} ({{ 'short' if worst.off_value < 0 else 'over' }} ${{ worst.off_value|abs|money }}).</p>
+<p class="asof">Shares as of {{ s.shares_date }} · Prices as of {{ s.prices_date }}</p>
+{% if s.shares_age > s.stale_days %}
+<p class="notice notice-warning">Share counts were last updated {{ s.shares_age }} days ago ({{ s.shares_date }}). Check they are current before trading.</p>
+{% endif %}
+
+<div class="columns">
+  <section aria-labelledby="off-title">
+  <div class="plan-head"><h2 id="off-title">How far off target</h2></div>
+  <table class="ledger">
+    <thead>
+      <tr><th scope="col">Ticker</th><th scope="col">Now</th><th scope="col">Target</th><th scope="col">Off, pts</th><th scope="col">Off, $</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <th scope="row">{{ r.ticker }}</th>
+        <td>{{ '%.1f'|format(r.now) }}%</td>
+        <td>{{ '%.1f'|format(r.target) }}%</td>
+        <td>{{ (r.now - r.target)|gap }}</td>
+        <td>{{ r.off_value|money }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </section>
+
+  <section id="plan" aria-labelledby="plan-title">
+    <div class="plan-head">
+      <h2 id="plan-title">To rebalance</h2>
+      <nav class="switch" aria-label="Rebalance method">
+        <a href="{{ url_for('index') }}#plan" {% if plan.mode == 'buy' %}aria-current="true"{% endif %}>Buy only</a>
+        <a href="{{ url_for('index', plan='trade') }}#plan" {% if plan.mode == 'trade' %}aria-current="true"{% endif %}>Buy and sell</a>
+      </nav>
+    </div>
+    <table class="ledger">
+      <caption class="visually-hidden">{{ 'Buy only, nothing sold' if plan.mode == 'buy' else 'Buy and sell' }}</caption>
+      <thead>
+        <tr><th scope="col">Ticker</th><th scope="col">Shares</th><th scope="col">Price</th><th scope="col">Amount</th></tr>
+      </thead>
+      <tbody>
+        {% for l in plan.lines %}
+        <tr>
+          <th scope="row">{{ 'Buy' if l.shares > 0 else 'Sell' }} {{ l.ticker }}</th>
+          <td>{{ l.shares|qty }}</td>
+          <td>{{ l.price|money }}</td>
+          <td>{{ l.amount|money }}</td>
+        </tr>
+        {% else %}
+        <tr><td class="empty" colspan="4">Already on target. Nothing to trade.</td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        {% if plan.mode == 'buy' %}
+        <tr class="bottom-line"><th scope="row" colspan="3">Cash needed</th><td>${{ plan.buy_total|money }}</td></tr>
+        {% else %}
+        <tr class="minor"><th scope="row" colspan="3">Sell total</th><td>{{ plan.sell_total|money }}</td></tr>
+        <tr class="minor"><th scope="row" colspan="3">Buy total</th><td>{{ plan.buy_total|money }}</td></tr>
+        <tr class="bottom-line"><th scope="row" colspan="3">Net cash {{ 'needed' if plan.net >= 0 else 'freed' }}</th><td>${{ plan.net|abs|money }}</td></tr>
+        {% endif %}
+      </tfoot>
+    </table>
+    <p class="plan-note">{% if plan.mode == 'buy' %}Grows every holding up to its target without selling anything. Whole shares, rounded up.{% else %}Sells what is over target and buys what is under, so every holding lands on target. Whole shares.{% endif %}</p>
+  </section>
+</div>
+
+<p class="notes">
+  Satellite holdings ({{ satellite|join(', ') }}: ${{ s.satellite_total|money }}) are tracked but not rebalanced.
+  Closing prices dated {{ s.prices_date }} (MarketStack). USD at {{ s.fx }} CAD (Bank of Canada, {{ s.fx_date }}).
+  Below target and sells are shown in red brackets.
+</p>
+
+<details class="panel update" id="update">
+  <summary><h2>Update holdings</h2><svg class="disclose" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="v" d="M12 5v14"/></svg></summary>
+
+  <form method="post" action="{{ url_for('update_quantity') }}">
+    <h3>Set shares held</h3>
+    <div class="field-row">
+      <div class="field">
+        <label for="q-ticker">Ticker</label>
+        <select id="q-ticker" name="ticker">
+          {% for h in holdings %}<option value="{{ h.ticker }}">{{ h.ticker }} · {{ h.quantity|qty }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="q-qty">New total shares</label>
+        <input id="q-qty" type="number" name="quantity" min="0" step="1" inputmode="numeric" required>
+      </div>
+    </div>
+    <button class="btn" type="submit">Save shares</button>
+  </form>
+
+  <form method="post" action="{{ url_for('update_prices') }}">
+    <h3>Prices</h3>
+    <p>{% if s.fetched_today %}Already fetched today; fetching again uses an API credit.{% else %}Not fetched yet today.{% endif %}</p>
+    <button class="btn btn-quiet" type="submit">Fetch latest prices</button>
+  </form>
+
+  <form method="post" action="{{ url_for('add_ticker') }}">
+    <h3>Add a holding</h3>
+    <div class="field-row">
+      <div class="field">
+        <label for="a-ticker">Ticker</label>
+        <input id="a-ticker" type="text" name="ticker" placeholder="VFV" autocapitalize="characters" autocomplete="off" required>
+      </div>
+      <div class="field">
+        <label for="a-exchange">Exchange</label>
+        <select id="a-exchange" name="exchange">
+          <option value="XTSE">TSX · CAD</option>
+          <option value="XNYS">NYSE · USD</option>
+          <option value="ARCX">NYSE Arca · USD</option>
+          <option value="XNAS">NASDAQ · USD</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="a-qty">Shares</label>
+        <input id="a-qty" type="number" name="quantity" min="0" step="1" inputmode="numeric" required>
+      </div>
+      <div class="field">
+        <label for="a-price">Price <span class="aside">blank to fetch</span></label>
+        <input id="a-price" type="number" name="closing_price" min="0" step="0.0001" inputmode="decimal">
+      </div>
+    </div>
+    <p>Tickers outside the model portfolio are tracked as satellite.</p>
+    <button class="btn" type="submit">Add holding</button>
+  </form>
+</details>
+{% endif %}
+{% endblock %}
