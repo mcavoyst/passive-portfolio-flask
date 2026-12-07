@@ -97,14 +97,19 @@ class Portfolio():
             logger.info("Model portfolio allocations validated")
         return model_portfolio
 
-    def save_portfolio(self):
+    def save_portfolio(self, keep_mtime=False):
         """
         Saves the current portfolio to the file specified during initialization.
         Only the core columns are saved; calculated columns are excluded.
         """
         logger.info("Saving portfolio data to %s", self.filepath)
         core_columns = ['exchange', 'quantity', 'currency', 'closing_price', 'update_date']
+        # keep_mtime: a price-only save leaves the file's modified time alone, so that time still says
+        # when the share counts last changed.
+        before = os.stat(self.filepath) if keep_mtime else None
         self.portfolio[core_columns].to_csv(self.filepath, index_label='ticker')
+        if before:
+            os.utime(self.filepath, ns=(before.st_atime_ns, before.st_mtime_ns))
 
     def _core_satellite_portfolio_split(self, portfolio: pd.DataFrame) -> tuple:
         """
@@ -217,14 +222,16 @@ class Portfolio():
         Returns:
             DataFrame: The updated core portfolio with no-sell rebalancing information.
         """
-        best_stock = core_portfolio[core_portfolio.rebalancing_cost == core_portfolio.rebalancing_cost.min()]
-        logger.info("Best performing stock for rebalance is %s", best_stock.index[0])
-
-        max_rebalanced_value = best_stock.total_value.iloc[0] / best_stock.target_allocation.iloc[0]
+        # The core must grow until the most overweight holding (relative to its target) is back on
+        # target; anything smaller would mean selling it.
+        needed_core = core_portfolio.total_value / core_portfolio.target_allocation
+        logger.info("Holding that sets the no-sell size is %s", needed_core.idxmax())
+        max_rebalanced_value = needed_core.max()
 
         core_portfolio['fractional_value_no_sell'] = core_portfolio['target_allocation'] * max_rebalanced_value
         core_portfolio['target_quantity_no_sell'] = core_portfolio['fractional_value_no_sell'] / core_portfolio['closing_price']
-        core_portfolio['target_quantity_no_sell'] = core_portfolio['target_quantity_no_sell'].apply(np.ceil).astype(int)
+        # round first so float noise (e.g. 50000.0000001) doesn't ceil to an extra share
+        core_portfolio['target_quantity_no_sell'] = core_portfolio['target_quantity_no_sell'].round(6).apply(np.ceil).astype(int)
         core_portfolio['rebalance_quantity_no_sell'] = core_portfolio['target_quantity_no_sell'] - core_portfolio['quantity']
         core_portfolio['rebalance_quantity_no_sell'] = core_portfolio['rebalance_quantity_no_sell'].astype(int)
         core_portfolio['rebalancing_cost_no_sell'] = core_portfolio['rebalance_quantity_no_sell'] * core_portfolio['closing_price']

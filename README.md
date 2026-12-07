@@ -6,10 +6,10 @@ Available as both a **web app** (Flask) and a **command-line tool**.
 
 ## Features
 
-- **Dashboard**: View your full portfolio at a glance — holdings, values, and last update dates
+- **One page**: shows which core holdings are off target and by how much (points and dollars), then the trades that fix it
 - **Core / Satellite Split**: Rebalancing is calculated only on your "core" passive holdings; the "satellite" portfolio is tracked but not touched
-- **No-Sell Rebalancing**: Calculates what to buy to hit your target allocation without selling existing positions
-- **Investment Scenario**: Given a cash amount, shows exactly what to buy and in what order to best maintain your allocation
+- **Two rebalance plans**: *Buy only* (what to buy to hit your targets without selling anything) or *Buy and sell* (trade every holding straight back to target)
+- **Investment Scenario** (command line): given a cash amount, shows exactly what to buy and in what order to best maintain your allocation
 - **Live Prices**: Fetches current closing prices via the MarketStack API
 - **Exchange Rate**: Converts USD holdings to CAD using the Bank of Canada's daily rate (free, no key; falls back to a local backup)
 - **Add New Tickers**: Add new stocks to your portfolio directly from the web interface
@@ -92,12 +92,12 @@ Runs on a Debian box, reachable from your phone over Tailscale, and redeploys it
 
 The container restarts on reboot or crash. Your data lives in `./data` on the server, so rebuilds never touch it.
 
-From the dashboard you can:
+The web app is a single page. Under **Update holdings** you can:
 - **Fetch Latest Prices** — updates all closing prices from the API and saves to CSV
 - **Update Quantity** — set the current number of shares held for any ticker
 - **Add New Ticker** — add a stock with auto-fetched or manually entered price
-- **Investment Scenario** — enter a cash amount to see what to buy to best maintain your allocation
-- **Rebalancing Report** — always visible; shows shares to buy and total cost to rebalance
+
+Above that, the page always shows how far each core holding is off target and a rebalance plan, switchable between *Buy only* and *Buy and sell*.
 
 ### Command Line
 

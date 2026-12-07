@@ -3,6 +3,7 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'app'))
 
 from flask import Flask, render_template, request, redirect, url_for, session, flash
+from markupsafe import Markup
 from functools import wraps
 from datetime import date
 from dotenv import load_dotenv
@@ -42,7 +43,7 @@ def load_portfolio(update_prices=False):
 
 
 def fetch_prices():
-    load_portfolio(update_prices=True).save_portfolio()
+    load_portfolio(update_prices=True).save_portfolio(keep_mtime=True)
     open(PRICE_FETCH_MARKER, 'w').close()
 
 
@@ -51,11 +52,96 @@ def fetched_prices_today():
         date.fromtimestamp(os.path.getmtime(PRICE_FETCH_MARKER)) == date.today()
 
 
+SHARES_STALE_DAYS = 30
+
+
+def statement(p):
+    """Figures every screen shares, all in CAD."""
+    df = p.portfolio
+    is_core = df.index.isin(p.core_portfolio.index)
+    # Share counts are as of the data file's last change; price fetches don't count (see save_portfolio).
+    shares_date = date.fromtimestamp(os.path.getmtime(p.filepath))
+    return {
+        'shares_date': shares_date.isoformat(),
+        'shares_age': (date.today() - shares_date).days,
+        'stale_days': SHARES_STALE_DAYS,
+        'core_total': df[is_core].total_value_cad.sum(),
+        'satellite_total': df[~is_core].total_value_cad.sum(),
+        'total': df.total_value_cad.sum(),
+        'prices_date': ' to '.join(sorted({df.update_date.min().strftime('%Y-%m-%d'),
+                                           df.update_date.max().strftime('%Y-%m-%d')})),
+        'fx': round(p.exchange_rate, 4),
+        'fx_date': date.fromtimestamp(os.path.getmtime('data/exchange_rate.txt')).isoformat(),
+        'fetched_today': fetched_prices_today(),
+    }
+
+
+def imbalance(p):
+    """Each core holding against its target, furthest off first. off_value < 0 means below target."""
+    # shortcut: uses local-currency values; fine while every core holding is CAD-priced, revisit if a USD ETF joins the model.
+    core = p.core_portfolio
+    total = core.total_value.sum()
+    rows = [{'ticker': t, 'now': x.total_value / total * 100, 'target': x.target_allocation * 100,
+             'off_value': x.total_value - x.target_allocation * total} for t, x in core.iterrows()]
+    return sorted(rows, key=lambda r: -abs(r['off_value']))
+
+
+def rebalance_plan(p, mode):
+    """Trades back to target. 'buy': buy only, nothing sold. 'trade': buy and sell, about cash-neutral."""
+    core = p.get_no_sell_report_data()['report'] if mode == 'buy' else p.core_portfolio
+    q, cost = ('rebalance_quantity_no_sell', 'rebalancing_cost_no_sell') if mode == 'buy' \
+        else ('rebalance_quantity', 'rebalancing_cost')
+    lines = [{'ticker': t, 'shares': int(x[q]), 'price': x.closing_price, 'amount': x[cost]}
+             for t, x in core.iterrows() if int(x[q]) != 0]
+    lines.sort(key=lambda l: -l['amount'])
+    amounts = [l['amount'] for l in lines]
+    return {'mode': mode, 'lines': lines,
+            'buy_total': sum(a for a in amounts if a > 0),
+            'sell_total': -sum(a for a in amounts if a < 0),
+            'net': sum(amounts)}
+
+
+@app.template_filter()
+def money(x):
+    s = f'{abs(x):,.2f}'
+    return Markup(f'<span class="neg">({s})</span>') if x < 0 else s
+
+
+@app.template_filter()
+def qty(x):
+    s = f'{abs(int(x)):,}'
+    return Markup(f'<span class="neg">({s})</span>') if x < 0 else s
+
+
+@app.template_filter()
+def gap(x):
+    """Percentage points from target; below target in parentheses, as on a statement."""
+    s = f'{abs(x):.1f}'
+    return Markup(f'<span class="neg">({s})</span>') if round(x, 1) < 0 else s
+
+
+@app.route('/dashboard')  # old bookmarks and home-screen shortcuts
+@app.route('/overview')
+@app.route('/buy')
+@app.route('/holdings')
+def old_pages():
+    return redirect(url_for('index'))
+
+
 @app.route('/')
+@login_required
 def index():
-    if session.get('authenticated'):
-        return redirect(url_for('dashboard'))
-    return redirect(url_for('login'))
+    mode = 'trade' if request.args.get('plan') == 'trade' else 'buy'
+    try:
+        p = load_portfolio()
+        df = p.portfolio
+        satellite = df[~df.index.isin(p.core_portfolio.index)]
+        return render_template('index.html', s=statement(p), rows=imbalance(p), plan=rebalance_plan(p, mode),
+                               satellite=list(satellite.index),
+                               holdings=df.sort_index().reset_index().to_dict('records'))
+    except Exception as e:
+        logger.error('Portfolio page error: %s', e, exc_info=True)
+        return render_template('index.html', error=str(e))
 
 
 @app.route('/login', methods=['GET', 'POST'])
@@ -70,8 +156,10 @@ def login():
                 except Exception as e:
                     logger.error('Login price fetch error: %s', e, exc_info=True)
                     flash(f'Could not fetch latest prices: {e}', 'warning')
-            return redirect(url_for('dashboard'))
-        flash('Invalid password. Please try again.', 'danger')
+            return redirect(url_for('index'))
+        flash('Wrong password. Try again.', 'danger')
+    elif session.get('authenticated'):
+        return redirect(url_for('index'))
     return render_template('login.html')
 
 
@@ -79,42 +167,6 @@ def login():
 def logout():
     session.clear()
     return redirect(url_for('login'))
-
-
-@app.route('/dashboard')
-@login_required
-def dashboard():
-    try:
-        p = load_portfolio()
-        report_data = p.get_no_sell_report_data()
-
-        portfolio_df = p.portfolio.filter(
-            ['quantity', 'closing_price', 'update_date', 'total_value', 'currency']
-        ).sort_values(by='total_value', ascending=False).copy()
-        portfolio_df['update_date'] = portfolio_df['update_date'].apply(
-            lambda x: str(x)[:10] if x is not None else ''
-        )
-
-        rebalance_df = report_data['report'].copy()
-        rebalance_df['update_date'] = rebalance_df['update_date'].apply(
-            lambda x: str(x)[:10] if x is not None else ''
-        )
-
-        return render_template('dashboard.html',
-            portfolio=portfolio_df.reset_index().to_dict('records'),
-            rebalance=rebalance_df.reset_index().to_dict('records'),
-            total_core=report_data['total_core'],
-            total_satellite=report_data['total_satellite'],
-            total_portfolio=round(report_data['total_core'] + report_data['total_satellite'], 2),
-            total_rebalancing_cost=report_data['total_rebalancing_cost'],
-            total_after_rebalancing=report_data['total_after_rebalancing'],
-            exchange_rate=round(p.exchange_rate, 4),
-            last_update=str(p.portfolio.update_date.max())[:10],
-        )
-    except Exception as e:
-        logger.error('Dashboard error: %s', e, exc_info=True)
-        flash(f'Error loading portfolio: {e}', 'danger')
-        return render_template('dashboard.html', error=str(e))
 
 
 @app.route('/update-prices', methods=['POST'])
@@ -126,7 +178,7 @@ def update_prices():
     except Exception as e:
         logger.error('Price update error: %s', e, exc_info=True)
         flash(f'Error updating prices: {e}', 'danger')
-    return redirect(url_for('dashboard'))
+    return redirect(url_for('index'))
 
 
 @app.route('/update-quantity', methods=['POST'])
@@ -146,7 +198,7 @@ def update_quantity():
     except Exception as e:
         logger.error('Update quantity error: %s', e, exc_info=True)
         flash(f'Error updating {ticker}: {e}', 'danger')
-    return redirect(url_for('dashboard'))
+    return redirect(url_for('index'))
 
 
 @app.route('/add-ticker', methods=['POST'])
@@ -173,27 +225,7 @@ def add_ticker():
     except Exception as e:
         logger.error('Add ticker error: %s', e, exc_info=True)
         flash(f'Error adding {ticker}: {e}', 'danger')
-    return redirect(url_for('dashboard'))
-
-
-@app.route('/invest', methods=['POST'])
-@login_required
-def invest():
-    try:
-        amount = float(request.form.get('amount', 0))
-        if amount <= 0:
-            flash('Investment amount must be greater than zero.', 'danger')
-            return redirect(url_for('dashboard'))
-        p = load_portfolio()
-        result = p.spend_money_scenario_data(amount)
-        return render_template('invest.html', result=result, amount=amount)
-    except ValueError:
-        flash('Invalid amount entered.', 'danger')
-        return redirect(url_for('dashboard'))
-    except Exception as e:
-        logger.error('Invest scenario error: %s', e, exc_info=True)
-        flash(f'Error running investment scenario: {e}', 'danger')
-        return redirect(url_for('dashboard'))
+    return redirect(url_for('index'))
 
 
 if __name__ == '__main__':
