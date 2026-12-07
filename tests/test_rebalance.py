@@ -50,20 +50,20 @@ def test_history_same_day_replaces_and_charts():
     import history
     path = os.path.join(tempfile.mkdtemp(), 'history.csv')
     core = lambda now: [{'ticker': 'VFV', 'value': 100.0, 'now': now, 'target': 50.0, 'off_value': 1.0}]
-    sat = lambda v: [{'ticker': 'AC', 'value': v, 'share': 100.0}, {'ticker': 'PLTR', 'value': 0.0, 'share': 0.0}]
-    history.record(path, core(40.0), sat(5000.0), date(2026, 12, 1))
+    sat = lambda v: [{'ticker': 'SATA', 'value': v, 'share': 100.0}, {'ticker': 'SATB', 'value': 0.0, 'share': 0.0}]
+    history.record(path, core(40.0), sat(3000.0), date(2026, 12, 1))
     assert history.chart(path, 'core', ['VFV']) == {'enough': False, 'since': '2026-12-01'}
-    history.record(path, core(45.0), sat(5500.0), date(2026, 12, 2))
-    history.record(path, core(47.0), sat(6100.0), date(2026, 12, 2))  # same day again: replaces, no duplicate
+    history.record(path, core(45.0), sat(3500.0), date(2026, 12, 2))
+    history.record(path, core(47.0), sat(4100.0), date(2026, 12, 2))  # same day again: replaces, no duplicate
     h = pd.read_csv(path)
-    assert len(h) == 4  # PLTR at zero value isn't recorded
+    assert len(h) == 4  # SATB at zero value isn't recorded
     assert h[h.group == 'core'].off_pts.tolist() == [-10.0, -3.0]
     c = history.chart(path, 'core', ['VFV'])
     assert c['enough'] and c['series'][0]['latest'] == -3.0
     assert [t['label'] for t in c['ticks']] == ['-10', '-5', '0', '+5', '+10']
     s = history.chart(path, 'satellite', None)
-    assert [x['ticker'] for x in s['series']] == ['AC'] and s['series'][0]['latest'] == 6100.0
-    assert s['ticks'][0]['label'] == '0' and s['ticks'][-1]['label'] == '8k'
+    assert [x['ticker'] for x in s['series']] == ['SATA'] and s['series'][0]['latest'] == 4100.0
+    assert s['ticks'][0]['label'] == '0' and s['ticks'][-1]['label'] == '6k'
 
 
 def test_contribution_room():
@@ -72,7 +72,8 @@ def test_contribution_room():
     d = tempfile.mkdtemp()
     rooms, contribs, sample = c.load(d, ex)
     assert sample and contribs  # no real files yet: sample data
-    fhsa, rrsp = c.summary(rooms, contribs)
+    fhsa, rrsp, tfsa = c.summary(rooms, contribs)
+    assert tfsa['contributed'] == 10000 and tfsa['status'] == 'ok'
     assert rrsp['contributed'] == 10000  # the February contribution is before the as-of date
     assert fhsa['left'] == 1500 and fhsa['status'] == 'close'
     c.set_room(d, 'RRSP', '2026-03-01', 5000)
@@ -80,12 +81,12 @@ def test_contribution_room():
     c.add(d, 'RRSP', '2026-03-01', 6000)
     rooms, contribs, sample = c.load(d, ex)
     assert not sample and len(contribs) == 2  # real files only, no samples mixed in
-    fhsa, rrsp = c.summary(rooms, contribs)
-    assert fhsa['room'] is None
+    fhsa, rrsp, tfsa = c.summary(rooms, contribs)
+    assert fhsa['room'] is None and tfsa['room'] is None
     assert rrsp['left'] == -1000 and rrsp['status'] == 'over'
     assert c.remove(d, 1)['amount'] == '6000'
     assert c.summary(*c.load(d, ex)[:2])[1]['status'] == 'ok'
-    for bad in [('TFSA', '2026-01-01', '1'), ('RRSP', 'soon', '1'), ('RRSP', '2026-01-01', '0'), ('RRSP', '2026-01-01', 'nan')]:
+    for bad in [('LIRA', '2026-01-01', '1'), ('RRSP', 'soon', '1'), ('RRSP', '2026-01-01', '0'), ('RRSP', '2026-01-01', 'nan')]:
         try:
             c.parse(*bad); assert False, bad
         except ValueError:
