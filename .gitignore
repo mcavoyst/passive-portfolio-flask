@@ -171,3 +171,5 @@ yarn.lock
 .impeccable/mocks/
 .impeccable/questions/
 .impeccable/hook.cache.json
+# Claude Code local config (machine paths, settings)
+.claude/

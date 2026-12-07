@@ -44,5 +44,27 @@ def test_price_save_keeps_file_date():
     assert os.path.getmtime(path) > 1_700_000_000
 
 
+def test_history_same_day_replaces_and_charts():
+    import tempfile
+    from datetime import date
+    import history
+    path = os.path.join(tempfile.mkdtemp(), 'history.csv')
+    core = lambda now: [{'ticker': 'VFV', 'value': 100.0, 'now': now, 'target': 50.0, 'off_value': 1.0}]
+    sat = lambda v: [{'ticker': 'AC', 'value': v, 'share': 100.0}, {'ticker': 'PLTR', 'value': 0.0, 'share': 0.0}]
+    history.record(path, core(40.0), sat(5000.0), date(2026, 12, 1))
+    assert history.chart(path, 'core', ['VFV']) == {'enough': False, 'since': '2026-12-01'}
+    history.record(path, core(45.0), sat(5500.0), date(2026, 12, 2))
+    history.record(path, core(47.0), sat(6100.0), date(2026, 12, 2))  # same day again: replaces, no duplicate
+    h = pd.read_csv(path)
+    assert len(h) == 4  # PLTR at zero value isn't recorded
+    assert h[h.group == 'core'].off_pts.tolist() == [-10.0, -3.0]
+    c = history.chart(path, 'core', ['VFV'])
+    assert c['enough'] and c['series'][0]['latest'] == -3.0
+    assert [t['label'] for t in c['ticks']] == ['-10', '-5', '0', '+5', '+10']
+    s = history.chart(path, 'satellite', None)
+    assert [x['ticker'] for x in s['series']] == ['AC'] and s['series'][0]['latest'] == 6100.0
+    assert s['ticks'][0]['label'] == '0' and s['ticks'][-1]['label'] == '8k'
+
+
 if __name__ == '__main__':
-    test_no_sell_never_sells(); test_buy_and_sell_nets_to_about_zero(); test_price_save_keeps_file_date(); print('ok')
+    test_no_sell_never_sells(); test_buy_and_sell_nets_to_about_zero(); test_price_save_keeps_file_date(); test_history_same_day_replaces_and_charts(); print('ok')
