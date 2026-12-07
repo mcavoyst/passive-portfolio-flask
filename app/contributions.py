@@ -1,9 +1,9 @@
-"""FHSA and RRSP contribution room: how much is left of the room CRA says you have.
+"""FHSA, RRSP and TFSA contribution room: how much is left of the room CRA says you have.
 
 Room is the figure CRA gives (RRSP deduction limit on the Notice of Assessment, FHSA participation
-room in My Account), entered with the date it applies from. Contributions on or after that date
-count against it. CRA's figure already folds in carry-forward, the RRSP 60-day rule and the FHSA
-lifetime cap, so none of those rules are coded here.
+room and TFSA contribution room in My Account), entered with the date it applies from. Contributions on or after that date
+count against it. CRA's figure already folds in carry-forward, the RRSP 60-day rule, the FHSA
+lifetime cap and TFSA withdrawals added back on January 1, so none of those rules are coded here.
 
 Until either real file exists in data/, the page shows the sample files in example/.
 """
@@ -12,7 +12,7 @@ import math
 import os
 from datetime import date
 
-ACCOUNTS = ('FHSA', 'RRSP')
+ACCOUNTS = ('FHSA', 'RRSP', 'TFSA')
 ROOM_COLUMNS = ['account', 'room', 'as_of']
 CONTRIB_COLUMNS = ['date', 'account', 'amount']
 CLOSE = 90  # percent used at which an account counts as close to its limit
@@ -65,7 +65,7 @@ def summary(rooms, contribs):
 def parse(account, day, amount, allow_zero=False):
     """Validate form input; raises ValueError with a message fit to show."""
     if account not in ACCOUNTS:
-        raise ValueError('Choose FHSA or RRSP.')
+        raise ValueError('Choose FHSA, RRSP or TFSA.')
     day = date.fromisoformat(day).isoformat()  # ValueError on a bad date
     amount = round(float(amount), 2)
     if not math.isfinite(amount):

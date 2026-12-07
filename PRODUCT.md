@@ -25,7 +25,7 @@ Five jobs, all routine:
 - **Check how it's doing**: total value, core vs satellite, how far off target.
 - **Record a purchase**: after buying at the brokerage, update share counts so the app matches.
 - **Add a new holding**: add a ticker (exchange decides currency).
-- **Check contribution room**: how close FHSA and RRSP are to their limits, on their own Contributions page. Room comes from CRA's figure with an as-of date; the app subtracts contributions since then and encodes no CRA rules.
+- **Check contribution room**: how close FHSA, RRSP and TFSA are to their limits, on their own Contributions page. Room comes from CRA's figure with an as-of date; the app subtracts contributions since then and encodes no CRA rules.
 
 Prices fetch automatically on the first login of the day (price API has few credits); a manual fetch exists. USD/CAD rate comes from the Bank of Canada once a day.
 
