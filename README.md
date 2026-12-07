@@ -7,7 +7,8 @@ Available as both a **web app** (Flask) and a **command-line tool**.
 ## Features
 
 - **One page**: shows which core holdings are off target and by how much (points and dollars), then the trades that fix it
-- **Core / Satellite Split**: Rebalancing is calculated only on your "core" passive holdings; the "satellite" portfolio is tracked but not touched
+- **Core / Satellite Split**: Rebalancing is calculated only on your "core" passive holdings; the "satellite" portfolio is tracked but not touched, with its own tab
+- **Deviation over time**: its own page (History, in the header) charting how far each core holding is from target, from a daily record kept in `data/deviation_history.csv` (one point per day the page is opened)
 - **Two rebalance plans**: *Buy only* (what to buy to hit your targets without selling anything) or *Buy and sell* (trade every holding straight back to target)
 - **Investment Scenario** (command line): given a cash amount, shows exactly what to buy and in what order to best maintain your allocation
 - **Live Prices**: Fetches current closing prices via the MarketStack API
@@ -65,11 +66,11 @@ Available as both a **web app** (Flask) and a **command-line tool**.
 
 Then open [http://localhost:8080](http://localhost:8080) and log in with your `APP_PASSWORD`.
 
-### Home server (Docker + Tailscale)
+### Self-hosting (Docker + Tailscale)
 
-Runs on a Debian box, reachable from your phone over Tailscale, and redeploys itself when you push to GitHub.
+Runs in Docker on any machine, reachable privately over Tailscale, and redeploys itself when you push to GitHub.
 
-1. **Install Docker** ([docs](https://docs.docker.com/engine/install/debian/)) and let your user run it:
+1. **Install Docker** ([docs](https://docs.docker.com/engine/install/)) and let your user run it:
     ```bash
     sudo usermod -aG docker $USER   # log out and back in
     ```
@@ -84,7 +85,7 @@ Runs on a Debian box, reachable from your phone over Tailscale, and redeploys it
     ```bash
     sudo tailscale serve --bg 8080
     ```
-    Open the `https://<server>.<tailnet>.ts.net` URL it prints on your phone (Tailscale on) and *Add to Home Screen*.
+    Open the `https://<server>.<tailnet>.ts.net` URL it prints on any device signed in to your tailnet.
 4. **Auto-deploy** — check GitHub every 5 minutes and rebuild if `main` changed:
     ```bash
     (crontab -l 2>/dev/null; echo "*/5 * * * * $HOME/passive-portfolio/deploy/update.sh >> $HOME/passive-portfolio/logs/update.log 2>&1") | crontab -
@@ -96,6 +97,8 @@ The web app is a single page. Under **Update holdings** you can:
 - **Fetch Latest Prices** — updates all closing prices from the API and saves to CSV
 - **Update Quantity** — set the current number of shares held for any ticker
 - **Add New Ticker** — add a stock with auto-fetched or manually entered price
+
+A separate **Archive holdings** box hides a satellite holding (e.g. one that's sold off) from the page and totals; its row stays in `portfolio_data.csv` and it can be restored. The list lives in `data/archived.txt`.
 
 Above that, the page always shows how far each core holding is off target and a rebalance plan, switchable between *Buy only* and *Buy and sell*.
 
@@ -112,8 +115,8 @@ Follow the prompts to update prices, adjust quantities, view the rebalancing rep
 **`portfolio_data.csv`**
 ```
 ticker,exchange,quantity,currency,closing_price,update_date
-VFV,XTSE,385,CAD,179.42,2026-05-08 00:00:00+00:00
-PLTR,XNYS,10,USD,137.80,2026-05-08 00:00:00+00:00
+VFV,XTSE,100,CAD,150.00,2026-01-02 00:00:00+00:00
+PLTR,XNYS,5,USD,100.00,2026-01-02 00:00:00+00:00
 ```
 
 **`model_portfolio.csv`**

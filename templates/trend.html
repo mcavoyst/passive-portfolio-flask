@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}History · Passive Portfolio{% endblock %}
+{% block content %}
+<h1>History</h1>
+{% include "_tabs.html" %}
+<p class="asof">{% if view == 'core' %}How far each core holding has been from its model portfolio target.{% else %}Value of each satellite holding, in CAD.{% endif %}</p>
+{% if error %}
+<p class="notice notice-danger">Could not load the history: {{ error }}</p>
+{% else %}
+<section class="trend">
+{% if not chart.enough %}
+<p class="chart-empty">{% if chart.since %}Recording since {{ chart.since }}.{% else %}Recording starts today.{% endif %} The chart fills in with one point for each day you open the balance page.</p>
+{% else %}
+{% set unit = 'pts' if view == 'core' else 'CAD' %}
+<figure class="chart">
+  <div class="chart-plot" role="img" aria-label="{{ 'Points off target for each core holding' if view == 'core' else 'Value in CAD of each satellite holding' }}, {{ chart.start }} to {{ chart.end }}. Latest: {% for c in chart.series %}{{ c.ticker }} {{ '%+.1f'|format(c.latest) if view == 'core' else '%.0f'|format(c.latest) }}{{ ', ' if not loop.last }}{% endfor %}.">
+    {% for t in chart.ticks %}<div class="tick{{ ' zero' if t.v == 0 }}" style="top: {{ t.y }}%"><span>{{ t.label }}</span></div>{% endfor %}
+    <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+      {% for c in chart.series %}<polyline points="{{ c.line }}" style="stroke: var(--s{{ c.slot }})"/>{% endfor %}
+    </svg>
+    {% for c in chart.series %}<span class="end" style="left: {{ c.end.x }}%; top: {{ c.end.y }}%; background: var(--s{{ c.slot }})" title="{{ c.ticker }}: {{ '%+.1f'|format(c.latest) if view == 'core' else '%.2f'|format(c.latest) }} {{ unit }}"></span>{% endfor %}
+  </div>
+  <div class="chart-x" aria-hidden="true"><span>{{ chart.start }}</span><span>{{ chart.end }}</span></div>
+  <figcaption>
+    <ul class="legend">
+      {% for c in chart.series %}<li><i style="background: var(--s{{ c.slot }})"></i>{{ c.ticker }} <span>{{ c.latest|gap if view == 'core' else c.latest|money }}</span></li>{% endfor %}
+    </ul>
+    {% if view == 'core' %}Points off target; above 0 is overweight.{% else %}Value in CAD at each day's prices.{% endif %} One point per day the balance page was opened{% if chart.backfilled_until %}; up to {{ chart.backfilled_until }}, rebuilt from daily closing prices and your share counts{% endif %}.
+  </figcaption>
+</figure>
+{% endif %}
+</section>
+{% endif %}
+{% endblock %}

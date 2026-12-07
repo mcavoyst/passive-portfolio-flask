@@ -45,6 +45,11 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .brand { color: #fff; font-weight: 800; font-size: 16px; text-decoration: none; margin-right: auto; }
 .logout { color: var(--band-text); font-size: 14px; padding: 12px 0; }
 .logout:hover { color: #fff; }
+.navlink { color: var(--band-text); font-size: 14px; font-weight: 600; padding: 12px 0; margin-right: 20px; text-decoration: none; border-bottom: 2px solid transparent; }
+.navlink:hover, .navlink[aria-current] { color: #fff; border-bottom-color: var(--accent-on-ink); }
+.trend { max-width: 640px; }
+.band a { white-space: nowrap; }
+@media (max-width: 400px) { .brand { display: none; } .logout { margin-left: auto; } }  /* Balance does the brand's job; four links don't fit */
 .band :focus-visible { outline-color: var(--accent-on-ink); }
 
 /* The sheet */
@@ -54,7 +59,12 @@ h2 { font-size: 15px; font-weight: 800; margin: 0 0 10px; }
 h3 { font-size: 14px; font-weight: 800; margin: 0 0 10px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .lede { color: var(--muted); margin: 0 0 16px; max-width: 65ch; }
-.lede:has(+ .asof) { margin-bottom: 4px; }
+/* Statement summary: labels styled like the ledger headings, figures beneath. */
+.totals { display: grid; grid-template-columns: repeat(3, max-content); gap: 24px; margin: 8px 0 8px; }
+.totals dt { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.totals dd { margin: 2px 0 0; font-size: 17px; font-variant-numeric: tabular-nums; }
+.totals .grand { font-weight: 700; }
+@media (max-width: 400px) { .totals { gap: 16px; } .totals dd { font-size: 15px; } }
 .asof { margin: 0 0 16px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .aside { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
 
@@ -114,12 +124,42 @@ input::placeholder { color: #5f6878; }
 .switch a + a { border-left: 1px solid var(--rule-strong); }
 .switch a:hover { color: var(--ink); background: var(--accent-tint); }
 .switch a[aria-current] { background: var(--accent); color: #fff; }
+
+/* Secondary tabs: Core / Satellite. Underlined, quieter than the plan switch. */
+.tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--rule); margin: 8px 0 16px; }
+.tabs a { padding: 10px 0; line-height: 24px; font-size: 15px; font-weight: 600; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current] { color: var(--ink); border-bottom-color: var(--accent); }
+.ccy { font-size: 12px; color: var(--muted); }
+.satellite { max-width: 640px; }
+
+/* Deviation over time. Lines are a stretched SVG; labels and end dots are HTML placed by percentage. */
+.chart {
+  margin: 0;
+  /* Categorical slots in fixed model-portfolio order, validated for colour-blind separation. */
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac;
+  --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+}
+.chart-plot { position: relative; height: 200px; margin: 8px 0 0 32px; }
+.chart-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.chart-plot polyline { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.tick { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); }
+.tick.zero { border-top-color: var(--rule-strong); }
+.tick span { position: absolute; right: 100%; margin-right: 8px; transform: translateY(-50%); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.end { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; box-shadow: 0 0 0 2px var(--ground); }
+.chart-x { display: flex; justify-content: space-between; margin: 6px 0 0 32px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chart figcaption { margin-top: 12px; font-size: 13px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 6px; padding: 0; list-style: none; font-size: 14px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.legend i { display: inline-block; width: 14px; height: 2px; border-radius: 1px; margin-right: 6px; vertical-align: middle; }
+.legend li > span { font-weight: 400; color: var(--muted); }
+.chart-empty { color: var(--muted); padding: 14px 0; border-top: 1px solid var(--ink); }
 .plan-note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
 
 /* Update holdings: one closed panel at the foot of the page */
 .panel { background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 16px; margin-top: 24px; }
 .panel p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
 .panel form + form { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.panel .field + .btn { margin-top: 12px; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
 details.panel summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 24px; }
 details.panel summary::-webkit-details-marker { display: none; }
