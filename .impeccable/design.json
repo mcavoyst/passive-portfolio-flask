@@ -1,0 +1,496 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T04:09:58+00:00",
+  "title": "Design System: Passive Portfolio",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Cool Ground",
+        "canonical": "#f5f6f8",
+        "tonalRamp": [
+          "#20242d",
+          "#373e4e",
+          "#4e596f",
+          "#657390",
+          "#8490a9",
+          "#a5aec0",
+          "#c9ced9",
+          "#f0f2f4"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#969696",
+          "#b2b2b2",
+          "#d1d1d1",
+          "#f2f2f2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Navy Ink",
+        "canonical": "#14213d",
+        "tonalRamp": [
+          "#131f3a",
+          "#213664",
+          "#2f4d8e",
+          "#3c64b8",
+          "#6283cb",
+          "#8ca4d9",
+          "#bac9e8",
+          "#ecf0f9"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#4b5568",
+        "tonalRamp": [
+          "#20242c",
+          "#383f4d",
+          "#4f5a6e",
+          "#67748e",
+          "#8691a7",
+          "#a6afbf",
+          "#cacfd9",
+          "#f0f2f4"
+        ]
+      },
+      "placeholder": {
+        "role": "neutral",
+        "displayName": "Placeholder",
+        "canonical": "#5f6878",
+        "tonalRamp": [
+          "#22252b",
+          "#3b404a",
+          "#535b69",
+          "#6c7689",
+          "#8a93a3",
+          "#aab0bb",
+          "#ccd0d6",
+          "#f1f2f4"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#d5dae3",
+        "tonalRamp": [
+          "#1f242e",
+          "#353f50",
+          "#4b5971",
+          "#627393",
+          "#8290ab",
+          "#a3aec2",
+          "#c8ceda",
+          "#f0f2f5"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "#b9c1cf",
+        "tonalRamp": [
+          "#1f242d",
+          "#363f4f",
+          "#4d5a70",
+          "#647491",
+          "#8391aa",
+          "#a4afc1",
+          "#c9cfda",
+          "#f0f2f5"
+        ]
+      },
+      "band-text": {
+        "role": "neutral",
+        "displayName": "Band Text",
+        "canonical": "#e4e9f2",
+        "tonalRamp": [
+          "#192234",
+          "#2b3c5a",
+          "#3d557f",
+          "#506ea5",
+          "#728cbb",
+          "#98abcd",
+          "#c1cde1",
+          "#eef1f7"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Statement Blue",
+        "canonical": "#1f4e9a",
+        "tonalRamp": [
+          "#0d2040",
+          "#16386e",
+          "#20509d",
+          "#2967cc",
+          "#5186dc",
+          "#80a7e5",
+          "#b3caf0",
+          "#eaf0fb"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Statement Blue Deep",
+        "canonical": "#183f7d",
+        "tonalRamp": [
+          "#0c2040",
+          "#15386f",
+          "#1e509e",
+          "#2768cd",
+          "#5086dd",
+          "#7fa7e6",
+          "#b2caf0",
+          "#eaf0fb"
+        ]
+      },
+      "accent-on-ink": {
+        "role": "primary",
+        "displayName": "Pale Statement Blue",
+        "canonical": "#9cb8e8",
+        "tonalRamp": [
+          "#0e203e",
+          "#19376c",
+          "#244f99",
+          "#2e66c7",
+          "#5585d8",
+          "#83a6e2",
+          "#b5caee",
+          "#eaf0fa"
+        ]
+      },
+      "accent-tint": {
+        "role": "primary",
+        "displayName": "Blue Wash",
+        "canonical": "#e3ebf7",
+        "tonalRamp": [
+          "#11223c",
+          "#1d3b67",
+          "#2a5493",
+          "#366dbe",
+          "#5c8bd1",
+          "#88aadd",
+          "#b8cceb",
+          "#ebf1f9"
+        ]
+      },
+      "accent-border": {
+        "role": "primary",
+        "displayName": "Blue Wash Edge",
+        "canonical": "#bccbe6",
+        "tonalRamp": [
+          "#152138",
+          "#243a61",
+          "#335289",
+          "#436ab2",
+          "#6789c6",
+          "#90a9d5",
+          "#bccbe6",
+          "#ecf1f8"
+        ]
+      },
+      "brick": {
+        "role": "secondary",
+        "displayName": "Brick",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "#420e0b",
+          "#721813",
+          "#a2221b",
+          "#d22d23",
+          "#e1544c",
+          "#e9827c",
+          "#f2b4b0",
+          "#fbeae9"
+        ]
+      },
+      "brick-tint": {
+        "role": "secondary",
+        "displayName": "Brick Tint",
+        "canonical": "#f8e1df",
+        "tonalRamp": [
+          "#3f120e",
+          "#6d1f18",
+          "#9b2c22",
+          "#c9382c",
+          "#d95e53",
+          "#e48981",
+          "#efb8b4",
+          "#faebea"
+        ]
+      },
+      "brick-border": {
+        "role": "secondary",
+        "displayName": "Brick Edge",
+        "canonical": "#ecc1bc",
+        "tonalRamp": [
+          "#3c1511",
+          "#67251d",
+          "#93352a",
+          "#bf4436",
+          "#d1685c",
+          "#dd9188",
+          "#ebbdb7",
+          "#f9edeb"
+        ]
+      },
+      "brick-ink": {
+        "role": "secondary",
+        "displayName": "Dark Brick",
+        "canonical": "#7a1a14",
+        "tonalRamp": [
+          "#420e0b",
+          "#721813",
+          "#a2231b",
+          "#d22d22",
+          "#e2544b",
+          "#e9827c",
+          "#f2b4b0",
+          "#fbeae9"
+        ]
+      },
+      "amber-tint": {
+        "role": "neutral",
+        "displayName": "Amber Tint",
+        "canonical": "#f3ead2",
+        "tonalRamp": [
+          "#3c3010",
+          "#69541c",
+          "#957728",
+          "#c19b34",
+          "#d3b25a",
+          "#dfc786",
+          "#ecddb7",
+          "#faf6eb"
+        ]
+      },
+      "amber-border": {
+        "role": "neutral",
+        "displayName": "Amber Edge",
+        "canonical": "#e1cf9f",
+        "tonalRamp": [
+          "#3a2f12",
+          "#655220",
+          "#90752d",
+          "#bb983a",
+          "#cdaf60",
+          "#dbc58a",
+          "#e9dcb9",
+          "#f9f5ec"
+        ]
+      },
+      "amber-ink": {
+        "role": "neutral",
+        "displayName": "Amber Ink",
+        "canonical": "#6b4f12",
+        "tonalRamp": [
+          "#41300b",
+          "#725413",
+          "#a2771b",
+          "#d29b23",
+          "#e1b24c",
+          "#e9c77c",
+          "#f2ddb0",
+          "#fbf6e9"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page title, one per page; 28px at >=760px (headline-wide)."
+      },
+      "headline-wide": {
+        "displayName": "Headline (wide)",
+        "purpose": "Page title at >=760px."
+      },
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "App name in the navy band."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Table captions and section headings (h2)."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Form headings (h3) in the update panel."
+      },
+      "body": {
+        "displayName": "Body / Figure",
+        "purpose": "Ledger figures and running text; tabular lining figures."
+      },
+      "input": {
+        "displayName": "Input",
+        "purpose": "Field values; 16px prevents iOS zoom."
+      },
+      "figure-compact": {
+        "displayName": "Figure (compact)",
+        "purpose": "Ledger figures at <=400px."
+      },
+      "figure-tight": {
+        "displayName": "Figure (tight)",
+        "purpose": "Ledger figures at <=374px."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Switch segments."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels."
+      },
+      "column-head": {
+        "displayName": "Column head",
+        "purpose": "Ledger thead cells only, uppercase."
+      },
+      "note": {
+        "displayName": "Note",
+        "purpose": "Sources paragraph and label asides."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "press",
+        "value": "transform: translateY(1px)",
+        "purpose": "Button :active; disabled under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "760px",
+        "purpose": "min-width: two ledger columns, wider sheet padding, panel max 640px."
+      },
+      {
+        "name": "compact",
+        "value": "400px",
+        "purpose": "max-width: ledger figures 14px."
+      },
+      {
+        "name": "tight",
+        "value": "374px",
+        "purpose": "max-width: ledger figures 13px."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one action per form: Save shares, Add holding, Log in.",
+      "html": "<button class=\"ds-btn\">Save shares</button>",
+      "css": ":host{--ground:#f5f6f8;--paper:#ffffff;--ink:#14213d;--muted:#4b5568;--rule:#d5dae3;--rule-strong:#b9c1cf;--accent:#1f4e9a;--accent-hover:#183f7d;--accent-on-ink:#9cb8e8;--accent-tint:#e3ebf7;--brick:#b3261e;--brick-tint:#f8e1df;--band-text:#e4e9f2}.ds-btn{font:600 15px \"Libre Franklin\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;height:44px;padding:0 18px;border:1px solid var(--accent);border-radius:4px;background:var(--accent);color:#fff;cursor:pointer;white-space:nowrap}.ds-btn:hover{background:var(--accent-hover);border-color:var(--accent-hover)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Secondary or costly action, e.g. Fetch latest prices (uses an API credit).",
+      "html": "<button class=\"ds-btn-quiet\">Fetch latest prices</button>",
+      "css": ":host{--ground:#f5f6f8;--paper:#ffffff;--ink:#14213d;--muted:#4b5568;--rule:#d5dae3;--rule-strong:#b9c1cf;--accent:#1f4e9a;--accent-hover:#183f7d;--accent-on-ink:#9cb8e8;--accent-tint:#e3ebf7;--brick:#b3261e;--brick-tint:#f8e1df;--band-text:#e4e9f2}.ds-btn-quiet{font:600 15px \"Libre Franklin\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;height:44px;padding:0 18px;border:1px solid var(--accent);border-radius:4px;background:var(--paper);color:var(--accent);cursor:pointer}.ds-btn-quiet:hover{background:var(--accent-tint)}.ds-btn-quiet:active{transform:translateY(1px)}.ds-btn-quiet:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Label above a 44px field; 16px tabular figures.",
+      "html": "<label class=\"ds-label\" for=\"ds-q\">New total shares</label><input class=\"ds-input\" id=\"ds-q\" type=\"number\" placeholder=\"0\">",
+      "css": ":host{--ground:#f5f6f8;--paper:#ffffff;--ink:#14213d;--muted:#4b5568;--rule:#d5dae3;--rule-strong:#b9c1cf;--accent:#1f4e9a;--accent-hover:#183f7d;--accent-on-ink:#9cb8e8;--accent-tint:#e3ebf7;--brick:#b3261e;--brick-tint:#f8e1df;--band-text:#e4e9f2}.ds-label{display:block;font:600 13px \"Libre Franklin\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;color:var(--muted);margin-bottom:4px}.ds-input{width:100%;box-sizing:border-box;height:44px;padding:0 10px;font:400 16px \"Libre Franklin\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--paper);border:1px solid var(--rule-strong);border-radius:4px}.ds-input::placeholder{color:#5f6878}.ds-input:hover{border-color:var(--muted)}.ds-input:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}"
+    },
+    {
+      "name": "Plan Switch",
+      "kind": "nav",
+      "refersTo": "switch",
+      "description": "Two plain links as a segmented control; current segment filled blue.",
+      "html": "<nav class=\"ds-switch\"><a href=\"#\" aria-current=\"true\">Buy only</a><a href=\"#\">Buy and sell</a></nav>",
+      "css": ":host{--ground:#f5f6f8;--paper:#ffffff;--ink:#14213d;--muted:#4b5568;--rule:#d5dae3;--rule-strong:#b9c1cf;--accent:#1f4e9a;--accent-hover:#183f7d;--accent-on-ink:#9cb8e8;--accent-tint:#e3ebf7;--brick:#b3261e;--brick-tint:#f8e1df;--band-text:#e4e9f2}.ds-switch{display:inline-flex;border:1px solid var(--rule-strong);border-radius:4px;background:var(--paper);overflow:hidden;font-family:\"Libre Franklin\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif}.ds-switch a{padding:0 14px;line-height:42px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:none}.ds-switch a+a{border-left:1px solid var(--rule-strong)}.ds-switch a:hover{color:var(--ink);background:var(--accent-tint)}.ds-switch a[aria-current]{background:var(--accent);color:#fff}.ds-switch a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}"
+    },
+    {
+      "name": "Ledger Table",
+      "kind": "custom",
+      "refersTo": "ledger",
+      "description": "Signature: right-aligned tabular figures, hairline rows, minor subtotals, double-ruled bottom line, brick negatives in parentheses.",
+      "html": "<table class=\"ds-ledger\"><thead><tr><th>Ticker</th><th>Shares</th><th>Amount</th></tr></thead><tbody><tr><th>Buy VFV</th><td>31,629</td><td>4,683,306.03</td></tr><tr><th>Sell XRE</th><td><span class=\"ds-neg\">(26,608)</span></td><td><span class=\"ds-neg\">(445,684.00)</span></td></tr></tbody><tfoot><tr class=\"ds-minor\"><th colspan=\"2\">Sell total</th><td>445,684.00</td></tr><tr class=\"ds-bottom\"><th colspan=\"2\">Net cash needed</th><td>$148.68</td></tr></tfoot></table>",
+      "css": ":host{--ground:#f5f6f8;--paper:#ffffff;--ink:#14213d;--muted:#4b5568;--rule:#d5dae3;--rule-strong:#b9c1cf;--accent:#1f4e9a;--accent-hover:#183f7d;--accent-on-ink:#9cb8e8;--accent-tint:#e3ebf7;--brick:#b3261e;--brick-tint:#f8e1df;--band-text:#e4e9f2}.ds-ledger{width:100%;border-collapse:collapse;font:400 15px/1.4 \"Libre Franklin\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;font-variant-numeric:tabular-nums lining-nums;color:var(--ink)}.ds-ledger th,.ds-ledger td{padding:8px 0 8px 12px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}.ds-ledger th:first-child{padding-left:0;text-align:left}.ds-ledger thead th{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--ink);padding-top:0}.ds-ledger tbody th{font-weight:800}.ds-ledger tfoot th,.ds-ledger tfoot td{border-bottom:0}.ds-minor th,.ds-minor td{font-weight:400;color:var(--muted);padding-top:6px}.ds-bottom th,.ds-bottom td{font-weight:800;border-top:1px solid var(--ink);border-bottom:3px double var(--ink)!important;padding-top:10px}.ds-neg{color:var(--brick)}"
+    },
+    {
+      "name": "Header Band",
+      "kind": "nav",
+      "refersTo": "header-band",
+      "description": "Sticky navy band: brand left, Log out right. Nothing else.",
+      "html": "<header class=\"ds-band\"><a class=\"ds-brand\" href=\"#\">Passive Portfolio</a><a class=\"ds-logout\" href=\"#\">Log out</a></header>",
+      "css": ":host{--ground:#f5f6f8;--paper:#ffffff;--ink:#14213d;--muted:#4b5568;--rule:#d5dae3;--rule-strong:#b9c1cf;--accent:#1f4e9a;--accent-hover:#183f7d;--accent-on-ink:#9cb8e8;--accent-tint:#e3ebf7;--brick:#b3261e;--brick-tint:#f8e1df;--band-text:#e4e9f2}.ds-band{display:flex;align-items:center;gap:16px;padding:12px 16px;background:var(--ink);color:var(--band-text);font-family:\"Libre Franklin\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif}.ds-brand{color:#fff;font-weight:800;font-size:16px;text-decoration:none;margin-right:auto}.ds-logout{color:var(--band-text);font-size:14px;padding:8px 0;text-underline-offset:3px}.ds-logout:hover{color:#fff}.ds-band a:focus-visible{outline:2px solid var(--accent-on-ink);outline-offset:2px;border-radius:2px}"
+    },
+    {
+      "name": "Update Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Collapsed details at the foot of the page; blue line plus turns to minus when open.",
+      "html": "<details class=\"ds-panel\"><summary><span class=\"ds-h2\">Update holdings</span><svg class=\"ds-disclose\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path class=\"v\" d=\"M12 5v14\"/></svg></summary><p>Tickers outside the model portfolio are tracked as satellite.</p></details>",
+      "css": ":host{--ground:#f5f6f8;--paper:#ffffff;--ink:#14213d;--muted:#4b5568;--rule:#d5dae3;--rule-strong:#b9c1cf;--accent:#1f4e9a;--accent-hover:#183f7d;--accent-on-ink:#9cb8e8;--accent-tint:#e3ebf7;--brick:#b3261e;--brick-tint:#f8e1df;--band-text:#e4e9f2}.ds-panel{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:16px;font-family:\"Libre Franklin\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;color:var(--ink)}.ds-panel summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:24px}.ds-panel summary::-webkit-details-marker{display:none}.ds-h2{font-size:15px;font-weight:800}.ds-disclose{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round}.ds-panel[open] .v{display:none}.ds-panel[open] summary{margin-bottom:16px}.ds-panel p{margin:0;color:var(--muted);font-size:14px}.ds-panel summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}"
+    },
+    {
+      "name": "Notices",
+      "kind": "custom",
+      "refersTo": "notice-danger",
+      "description": "Flash messages above the title: success, danger, warning.",
+      "html": "<p class=\"ds-notice ds-ok\">Saved VFV: 31,629 shares.</p><p class=\"ds-notice ds-bad\">Could not load the portfolio.</p><p class=\"ds-notice ds-warn\">Prices are from yesterday.</p>",
+      "css": ".ds-notice{margin:0 0 8px;padding:10px 12px;border:1px solid;border-radius:4px;font:400 15px/1.4 \"Libre Franklin\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif}.ds-ok{background:#e3ebf7;border-color:#bccbe6;color:#14213d}.ds-bad{background:#f8e1df;border-color:#ecc1bc;color:#7a1a14}.ds-warn{background:#f3ead2;border-color:#e1cf9f;color:#6b4f12}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Accountant's Columnar Pad",
+    "overview": "The app is one page of an audited statement. The answer sits in right-aligned columns, the working is shown, and a single notes paragraph names the source and date of every price and rate. The page is cool grey, the header is a navy ink band, and hierarchy comes from weight and rules, not size or colour.\n\nThe system is dense and calm. It rejects the fintech KPI dashboard of coloured tiles, donuts and big hero numbers. Nothing animates beyond a 1px press on buttons.",
+    "keyCharacteristics": [
+      "Libre Franklin throughout, tabular lining figures everywhere.",
+      "Ledger tables with hairline row rules and a double-ruled bottom line.",
+      "Negatives in brick, inside parentheses, never with a minus sign.",
+      "One muted notes paragraph carries sources and dates.",
+      "Statement blue only on things you can press."
+    ],
+    "rules": [
+      {
+        "name": "The Blue Means Press Rule",
+        "body": "Statement blue appears only on controls: buttons, links, the current switch segment, the disclosure sign and focus. Figures, headings and status are never blue. A positive number is plain ink. The success notice's blue wash is the one exception, because it acknowledges the action you just took.",
+        "section": "colors"
+      },
+      {
+        "name": "The Brick Means Below Rule",
+        "body": "Brick is for negative figures and errors. A negative is always `(1,234.56)` in brick, never with a minus sign. Positive numbers are never coloured.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Figure Size Rule",
+        "body": "All ledger figures share one size with `tabular-nums lining-nums`: 15px, then 14px at 400px and narrower, then 13px at 374px and narrower, so five-column tables fit with no sideways scrolling. Column heads stay at 12px, and captions stay at 15px. A total gets heavier, not bigger.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do put every figure in a ledger table, right-aligned with tabular lining figures, with a double-ruled bottom line wherever a column adds up.",
+      "Do name the source and date of prices and exchange rates in the single notes paragraph.",
+      "Do show negatives as `(x)` in brick through the shared `money` / `qty` / `gap` filters.",
+      "Do step ledger figures down (14px at ≤400px, 13px at ≤374px) rather than adding horizontal scroll or hiding columns.",
+      "Do keep anything rare collapsed in the Update holdings panel at the foot of the page."
+    ],
+    "donts": [
+      "Don't use statement blue on figures, headings, gains or decoration.",
+      "Don't make a total bigger. Set it at 800 weight and double-rule it.",
+      "Don't add KPI tiles, donuts, charts or coloured metric cards.",
+      "Don't add drop shadows or elevation. Depth comes from the band, paper and rules.",
+      "Don't colour gains. Negatives are brick in parentheses, never a minus sign."
+    ]
+  }
+}
