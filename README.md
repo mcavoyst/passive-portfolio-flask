@@ -6,9 +6,10 @@ Available as both a **web app** (Flask) and a **command-line tool**.
 
 ## Features
 
-- **One page**: shows which core holdings are off target and by how much (points and dollars), then the trades that fix it
+- **One page**: shows which core holdings are off target and by how much in dollars, with shares held, then the trades that fix it
 - **Core / Satellite Split**: Rebalancing is calculated only on your "core" passive holdings; the "satellite" portfolio is tracked but not touched, with its own tab
 - **Deviation over time**: its own page (History, in the header) charting how far each core holding is from target, from a daily record kept in `data/deviation_history.csv` (one point per day the page is opened)
+- **FHSA and RRSP room**: its own page (Contributions, in the header) showing how much room is left in each account and warning when you're within 10% of the limit or over it
 - **Two rebalance plans**: *Buy only* (what to buy to hit your targets without selling anything) or *Buy and sell* (trade every holding straight back to target)
 - **Investment Scenario** (command line): given a cash amount, shows exactly what to buy and in what order to best maintain your allocation
 - **Live Prices**: Fetches current closing prices via the MarketStack API
@@ -126,6 +127,23 @@ VFV,0.525
 XIU,0.15
 ```
 Allocations must sum to exactly 1.00.
+
+**`contribution_room.csv`**: the room CRA gives you for each account, and the date it applies from
+```
+account,room,as_of
+FHSA,16000,2026-01-01
+RRSP,24500,2026-03-02
+```
+
+**`contributions.csv`**: one row per deposit; positive amounts only
+```
+date,account,amount
+2026-01-15,FHSA,4000
+2026-03-15,RRSP,5000
+```
+Room left = room minus contributions dated on or after `as_of`. For RRSP, use the deduction limit on your latest Notice of Assessment; for FHSA, your participation room in CRA My Account. CRA's figures already include carry-forward, the RRSP 60-day rule and the FHSA lifetime limit, so the app doesn't calculate those.
+
+Until either file exists in `data/`, the Contributions page shows the made-up samples in `example/`. To switch to your own numbers, set your room or add a contribution on that page; both files are then created in `data/` with only what you entered. You can also copy your own CSVs into `data/` in the formats above.
 
 ## Supported Exchanges
 

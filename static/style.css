@@ -48,8 +48,24 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .navlink { color: var(--band-text); font-size: 14px; font-weight: 600; padding: 12px 0; margin-right: 20px; text-decoration: none; border-bottom: 2px solid transparent; }
 .navlink:hover, .navlink[aria-current] { color: #fff; border-bottom-color: var(--accent-on-ink); }
 .trend { max-width: 640px; }
+.room, .contribs { max-width: 640px; }
+.contribs { margin-top: 32px; }
+.contribs h2 { margin-bottom: 8px; }
+/* Room used: a thin bar under each account row */
+.ledger .has-meter th, .ledger .has-meter td { border-bottom: 0; padding-bottom: 6px; }
+.ledger .meter-row td { padding: 0 0 12px; }
+.meter { height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.meter-close i, .meter-full i { background: #b07d10; }
+.meter-over i { background: var(--brick); }
+.meter-note { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 6px 0 0; font-size: 13px; color: var(--muted); white-space: normal; }
+.meter-note b { font-weight: 600; }
+.status-close, .status-full { color: var(--amber-ink); }
+.status-over { color: var(--brick); }
+.btn-link { background: none; border: 0; padding: 0; min-height: 24px; font: 600 14px var(--font); color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.btn-link:hover { color: var(--accent-hover); }
 .band a { white-space: nowrap; }
-@media (max-width: 400px) { .brand { display: none; } .logout { margin-left: auto; } }  /* Balance does the brand's job; four links don't fit */
+@media (max-width: 400px) { .brand { display: none; } .logout { margin-left: auto; } .navlink { margin-right: 14px; } }  /* Balance does the brand's job; the links don't fit with it */
 .band :focus-visible { outline-color: var(--accent-on-ink); }
 
 /* The sheet */
@@ -160,6 +176,7 @@ input::placeholder { color: #5f6878; }
 .panel p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
 .panel form + form { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--rule); }
 .panel .field + .btn { margin-top: 12px; }
+.panel .field + p { margin-top: 12px; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
 details.panel summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 24px; }
 details.panel summary::-webkit-details-marker { display: none; }

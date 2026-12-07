@@ -18,6 +18,7 @@
     <a class="brand" href="{{ url_for('index') }}">Passive Portfolio</a>
     <a class="navlink" href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Balance</a>
     <a class="navlink" href="{{ url_for('trend') }}" {% if request.endpoint == 'trend' %}aria-current="page"{% endif %}>History</a>
+    <a class="navlink" href="{{ url_for('room') }}" {% if request.endpoint == 'room' %}aria-current="page"{% endif %}>Contributions</a>
     <a class="logout" href="{{ url_for('logout') }}">Log out</a>
   </header>
   {% endif %}

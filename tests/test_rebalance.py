@@ -66,5 +66,31 @@ def test_history_same_day_replaces_and_charts():
     assert s['ticks'][0]['label'] == '0' and s['ticks'][-1]['label'] == '8k'
 
 
+def test_contribution_room():
+    import contributions as c, tempfile
+    ex = os.path.join(os.path.dirname(__file__), '..', 'example')
+    d = tempfile.mkdtemp()
+    rooms, contribs, sample = c.load(d, ex)
+    assert sample and contribs  # no real files yet: sample data
+    fhsa, rrsp = c.summary(rooms, contribs)
+    assert rrsp['contributed'] == 10000  # the February contribution is before the as-of date
+    assert fhsa['left'] == 1500 and fhsa['status'] == 'close'
+    c.set_room(d, 'RRSP', '2026-03-01', 5000)
+    c.add(d, 'RRSP', '2026-02-28', 900)  # before as-of: not counted
+    c.add(d, 'RRSP', '2026-03-01', 6000)
+    rooms, contribs, sample = c.load(d, ex)
+    assert not sample and len(contribs) == 2  # real files only, no samples mixed in
+    fhsa, rrsp = c.summary(rooms, contribs)
+    assert fhsa['room'] is None
+    assert rrsp['left'] == -1000 and rrsp['status'] == 'over'
+    assert c.remove(d, 1)['amount'] == '6000'
+    assert c.summary(*c.load(d, ex)[:2])[1]['status'] == 'ok'
+    for bad in [('TFSA', '2026-01-01', '1'), ('RRSP', 'soon', '1'), ('RRSP', '2026-01-01', '0'), ('RRSP', '2026-01-01', 'nan')]:
+        try:
+            c.parse(*bad); assert False, bad
+        except ValueError:
+            pass
+
+
 if __name__ == '__main__':
-    test_no_sell_never_sells(); test_buy_and_sell_nets_to_about_zero(); test_price_save_keeps_file_date(); test_history_same_day_replaces_and_charts(); print('ok')
+    test_no_sell_never_sells(); test_buy_and_sell_nets_to_about_zero(); test_price_save_keeps_file_date(); test_history_same_day_replaces_and_charts(); test_contribution_room(); print('ok')
